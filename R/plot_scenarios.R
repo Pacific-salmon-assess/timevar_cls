@@ -1,5 +1,5 @@
 #=================================================
-#run closed loop simulations
+#plot scenarios
 #=================================================
 
 #
@@ -350,4 +350,5 @@ plot2 <-plot_grid(prodtraj, captraj, SRexample, ncol=1,
   rel_heights = c(1.25, 1., 1.2),axis = "l",align = "v")
 plot2
 
-
+ggsave("figs_brainstorm/scenario.png", plot = plot2,
+       width = 16, height = 4, units = "in", dpi = 600)

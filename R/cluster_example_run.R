@@ -1,11 +1,19 @@
-##List of packages to be installed in specific path
 
-#Giving exampleof Catarina's custom path
+# I would like to see:
+# R version 4.6.2
+# Rstudio - latest version online: https://posit.co/products/open-source/rstudio
+
+#And... if possible... Can I get positron? I prefer it instead of Rstudio
+#but I am the outlier: https://positron.posit.co/download.html
+#but give priority to Rstudio, as it would please more users.
 
 #In order to set the custom R library location I follow the instructions on this video:  
 #https://www.youtube.com/watch?v=sbp5Q8niTho
+
+#Giving exampleof Catarina's custom path
 CWRlib<-"/gpfs/fs7/dfo/hpcmc/pfm/spfm100/caw001/Rlib"
 
+##List of packages to be installed in specific path
 
 packages_cw<- c("remotes",
      "TMB", 
