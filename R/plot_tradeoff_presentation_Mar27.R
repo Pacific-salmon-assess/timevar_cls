@@ -134,7 +134,7 @@ unique(all_comp_d5$rp_type)
 unique(all_comp_d5$variable)
 
 
-ppt_comp<-all_comp_d5[all_comp_d5$nameOM%in%c("Stationary\nAR1 = 0.4",
+ppt_comp<-all_comp_d5[all_comp_d5$nameOM%in%c(#"Stationary\nAR1 = 0.4",
     "Declining prod 0.25x",  
     "Declining cap 0.25x",   
     "Regime prod 0.25x"
