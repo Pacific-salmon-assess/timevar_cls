@@ -1,0 +1,150 @@
+#summary notes on scenarios
+#General
+
+No secenarios where both parameters vary
+
+Regenerate regCAP0.25 for HCR 1,2,3 forecast and HCR3,4 in retro
+
+
+**Decline linear capacity from by 75% scenario **
+
+Check % of time models converged, especially to HCR3
+
+*Spawners
+Forecast leads to higher abundance and lower variability  - does it lead to lower catch but with lower catch - make trade off plot
+Reference points with time-varying Umsy perform similarly. For HCR2 only, autocorr ref points leads to lower abundance
+Reference point for both MP (umsy rwa and remaining autocorr)led to higher abundances in retro scenario. 
+
+**Catch 
+
+**AAV**
+Higher AAV for retro but more markedly so for scenario with HCR 3 an 4
+
+**Status**
+Lower status for HCR2
+lower status fo retro
+little difference between HCR3and4
+
+
+**SMSY**
+Assessments perform better if assessments sre done more often
+Forecast MP produces better assessment results
+Umsy is completely off for tva assessments, worse for forecasts and  HCR 3 and 
+
+**Sgen**
+rwa has the worst estimates are equally poor (more or less) across HCRs
+
+
+################################################
+**Decline linear productivity from2 to 0.5 scenario **
+
+
+Check % of time models converged, especially to HCR3 - wonky catch
+
+*Spawners
+Spawners follow smsy more closely for retro, higher abundances for forecast. Highly overestimated Smsy for HCR3 forecast
+Forecast leads to higher abundance and lower variability -
+Reference points with time-varying Umsy perform similarly. For HCR2 only, autocorr ref points leads to lower abundance
+Reference point for both MP (umsy rwa and remaining autocorr)led to higher abundances in retroscenario. 
+
+** 
+HCR3 forecast catch is really wonky
+
+**AAV**
+Higher AAV for retro but more markedly so for scenario with HCR 3 an  4  -- Same for previous scenario
+
+**Status**
+Lower status for HCR2
+lower status fo retro
+little difference between HCR3and4
+
+
+**SMSY**
+Assessments perform better if assessments are done more often
+Little difference between retro and forecast -- difference from time varying beta
+
+**Sgen**
+rwa has the best performance as the parameter is 
+
+##########################################33
+
+
+**increase linear capacity 2x **
+*Spawners
+ autocorr model resulted in high abundance and lower catches across all HCRs
+ HCR 3 and 4 performed similarly
+
+**Catch 
+   ylim need to be adjusted
+
+*AAV
+Higher AAV for retro but more markedly so for scenario with HCR 3 an  4  -- Same for previous scenario
+
+*Status
+Lower status for HCR2
+lower status fo retro (only slightly, mainly for HCR3 and 4)
+
+
+
+*SMSY
+need to adjust ylim
+
+*Sgen
+
+
+
+##########################################33
+**Increase linear productivity scenario **
+
+*Spawners
+WTF? in forecast spawners reduced in last few years
+
+effect less pronounced in retro with exception of HCR2
+
+*Catch 
+need to rescale
+
+*AAV
+*Status
+
+#parameter estimates seem to be the most accurate. 
+*SMSY
+
+#umsy
+*Sgen
+
+##########################################33
+** Regime  productivity 2 to 0.5 scenario **
+*Spawners
+
+*Catch 
+
+*AAV
+*Status
+
+Retro worst performance than forecast but similar catch. 
+
+*SMSY
+
+*Sgen
+
+##########################################33
+**scenario **
+*Spawners
+
+*Catch 
+
+*AAV
+*Status
+
+*SMSY
+
+*Sgen
+
+
+
+
+
+#==============
+comparison with other papers
+berger 2019

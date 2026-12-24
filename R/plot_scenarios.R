@@ -351,4 +351,4 @@ plot2 <-plot_grid(prodtraj, captraj, SRexample, ncol=1,
 plot2
 
 ggsave("figs_brainstorm/scenario.png", plot = plot2,
-       width = 16, height = 4, units = "in", dpi = 600)
+       width = 21, height = 7, units = "in", dpi = 600)

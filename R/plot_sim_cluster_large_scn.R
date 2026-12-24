@@ -25,7 +25,7 @@ simPars <- read.csv("data/cls/SimPars.csv") #simpars for ER tracking umsy, asses
 hcrDatalist<-list()
 srData<-list()
 presencelist<-list()
-
+getwd()
 setwd("./all_scn/SamSimOutputs/simData/")
 for(a in seq_len(nrow(simPars))){
   
@@ -71,7 +71,6 @@ for(a in seq_len(nrow(simPars))){
   
   
 }
-
 
 setwd("../../..")
 getwd()
@@ -125,15 +124,17 @@ srdat<-data.table::rbindlist(srDatakeep)#srdat<- do.call(rbind,srData)
 #saveRDS(srdat, "data/cls/srdat_large_scn_inc.rds")
 
 sort(sapply(ls(), function(x) object.size(get(x))), decreasing = TRUE)[1:10] / 1e6 
-rm(srDatalistkeep,hcrDatalistkeep,presencelist)
+rm(srDatakeep,hcrDatalistkeep)#,presencelist)
 gc()
 
-hcrdat<-hcrdat[hcrdat$year>50,]
 
-srdat<-srdat[srdat$year>50,]
+setDT(hcrdat); setDT(srdat)
 
+hcrdat <- hcrdat[year > 60]
+srdat  <- srdat[year > 60]
 
-hcrdat<-add_status_format(hcrdat)
+hcrdat <- add_status_format(hcrdat)
+
 
 #regex to split MP into its parts
 pat <- "^([^_]+)_((?:both(?:_tv_u_smsy)?|autocorr|rwa))_(HCR[1-4])_(retro|forecast)$"
@@ -168,14 +169,14 @@ hcrdat$management_type = splitMPhcrdat[,5]
 
 #add 
 #compute AAV
-
-aavdf <- hcrdat %>%
-  group_by(scenario, iteration, nameOM, nameMP,  hcr, rp_type, freq_assess, management_type) %>%
-  summarise(
-    aav = sum(abs(diff(totalCatch))) / sum(totalCatch),
-    .groups = "drop"
-  )
-
+head(aavdf)
+#aavdf <- hcrdat %>%
+#  group_by(scenario, iteration, nameOM, nameMP,  hcr, rp_type, freq_assess, management_type) %>%
+#  summarise(
+#    aav = sum(abs(diff(totalCatch))) / sum(totalCatch),
+#    .groups = "drop"
+#  )
+#
 
 hcrdat$freq_assess<-factor(hcrdat$freq_assess,levels=c("1yr","5yr","10yr"))
 srdat$freq_assess<-factor(srdat$freq_assess,levels=c("1yr","5yr","10yr"))
@@ -200,17 +201,17 @@ unique(hcrdat$nameOM)
 
 hcrdat$paramvary<-"alpha"
 hcrdat$paramvary[hcrdat$nameOM%in%c("stationary0.4AR1","stationary0.8AR1")]<-"none"
-hcrdat$paramvary[hcrdat$nameOM%in%c("decLinearcap0.25x" ,"incLinearcap2x","regCap0.25")]<-"beta"
+hcrdat$paramvary[hcrdat$nameOM%in%c("decLinearcap0.25x" ,"incLinearcap2x","regCap0.25x")]<-"beta"
 hcrdat$paramvary[hcrdat$nameOM%in%c("decLinearProd0.25xShiftCap1.5x", "decLinearProd0.5xdecLinearCap0.5x")]<-"both"
 
 srdat$paramvary<-"alpha"
 srdat$paramvary[srdat$nameOM%in%c("stationary0.4AR1","stationary0.8AR1")]<-"none"
-srdat$paramvary[srdat$nameOM%in%c("decLinearcap0.25x" ,"incLinearcap2x","regCap0.25")]<-"beta"
+srdat$paramvary[srdat$nameOM%in%c("decLinearcap0.25x" ,"incLinearcap2x","regCap0.25x")]<-"beta"
 srdat$paramvary[srdat$nameOM%in%c("decLinearProd0.25xShiftCap1.5x", "decLinearProd0.5xdecLinearCap0.5x")]<-"both"
 
 aavdf$paramvary<-"alpha"
 aavdf$paramvary[aavdf$nameOM%in%c("stationary0.4AR1","stationary0.8AR1")]<-"none"
-aavdf$paramvary[aavdf$nameOM%in%c("decLinearcap0.25x" ,"incLinearcap2x","regCap0.25")]<-"beta"
+aavdf$paramvary[aavdf$nameOM%in%c("decLinearcap0.25x" ,"incLinearcap2x","regCap0.25x")]<-"beta"
 aavdf$paramvary[aavdf$nameOM%in%c("decLinearProd0.25xShiftCap1.5x", "decLinearProd0.5xdecLinearCap0.5x")]<-"both"
 
 hcrdat$paramdirection<-"decrease"
@@ -233,25 +234,89 @@ aavdf$paramdirection[aavdf$nameOM%in%c("decLinearProd0.25xShiftCap1.5x")]<-"both
 hcrdat$changetype<-"linear"
 hcrdat$changetype[hcrdat$nameOM%in%c("stationary0.4AR1","stationary0.8AR1")]<-"stable"
 hcrdat$changetype[hcrdat$nameOM%in%c("regProd0.5x","regProd0.25x","regCap0.25x")]<-"regime"
-hcrdat$changetype[hcrdat$nameOM%in%c("decLinearProd0.5xdecLinearCap0.5x")]<-"both"
+hcrdat$changetype[hcrdat$nameOM%in%c("decLinearProd0.25xShiftCap1.5x")]<-"both"
 
 srdat$changetype<-"linear"
 srdat$changetype[srdat$nameOM%in%c("stationary0.4AR1","stationary0.8AR1")]<-"stable"
 srdat$changetype[srdat$nameOM%in%c("regProd0.5x","regProd0.25x","regCap0.25x")]<-"regime"
-srdat$changetype[srdat$nameOM%in%c("decLinearProd0.5xdecLinearCap0.5x")]<-"both"
+srdat$changetype[srdat$nameOM%in%c("decLinearProd0.25xShiftCap1.5x")]<-"both"
 
 
 aavdf$changetype<-"linear"
 aavdf$changetype[aavdf$nameOM%in%c("stationary0.4AR1","stationary0.8AR1")]<-"stable"
 aavdf$changetype[aavdf$nameOM%in%c("regProd0.5x","regProd0.25x","regCap0.25x")]<-"regime"
-aavdf$changetype[aavdf$nameOM%in%c("decLinearProd0.5xdecLinearCap0.5x")]<-"both"
+aavdf$changetype[aavdf$nameOM%in%c("decLinearProd0.25xShiftCap1.5x")]<-"both"
 
 
+
+om_labels <- c(
+  "stationary0.4AR1"                  = "Stationary\nAR1 = 0.4",
+  "stationary0.8AR1"                  = "Stationary\nAR1 = 0.8",
+  "decLinearcap0.25x"                 = "Declining cap 0.25x",
+  "decLinearProd0.25x"                = "Declining prod 0.25x",
+  "incLinearProd1.5x"                 = "Increasing prod 1.5x",
+  "incLinearcap2x"                    = "Increasing cap 2x",
+  "regProd0.5x"                       = "Regime prod 0.5x",
+  "regProd0.25x"                      = "Regime prod 0.25x",
+  "regCap0.25x"                       = "Regime cap\n0.25x",
+  "decLinearProd0.25xShiftCap1.5x"    = "Dec. prod 0.25x\nShift cap 1.5x",
+  "decLinearProd0.5xdecLinearCap0.5x" = "Dec. prod 0.5x\nDec. cap 0.5x"
+)
+
+
+srdat$nameOM <- factor(
+  srdat$nameOM,
+  levels = names(om_labels),     # row order = order listed above
+  labels = unname(om_labels)
+)
+
+
+hcrdat$nameOM <- factor(
+  hcrdat$nameOM,
+  levels = names(om_labels),     # row order = order listed above
+  labels = unname(om_labels)
+)
+
+
+
+unique(hcrdat$rp_type)
+rp_labels <- c(
+           "autocorr"=  "Stationary",
+          "both"=   "Stationary~S[gen]~S[MSY]",
+           "both_tv_u_smsy"=  "Stationary~S[gen]",
+           "rwa"=  "`Time-varying`"
+)
+
+head(aavdf)
+
+
+srdat$rp_type <- factor(
+  srdat$rp_type,
+  levels = names(rp_labels),     # row order = order listed above
+  labels = unname(rp_labels)
+)
+
+
+hcrdat$rp_type <- factor(
+  hcrdat$rp_type,
+  levels = names(rp_labels),     # row order = order listed above
+  labels = unname(rp_labels)
+)
+
+
+
+
+
+aavdf <- hcrdat[, .(inv.aav = 1/(sum(abs(diff(totalCatch))) / sum(totalCatch))),
+                          by = .(scenario, iteration, nameOM, nameMP,  hcr, rp_type, freq_assess, management_type,
+                            changetype,paramdirection,paramvary)]
+
+head(aavdf)
 #save efforts half way
 saveRDS(aavdf, "data/cls/aavdf_large_scn.rds")
 saveRDS(hcrdat, "data/cls/hcrdat_large_scn.rds")
 saveRDS(srdat, "data/cls/srdat_large_scn.rds")
-#last run on 27/Jul/2026
+#last run on 23/Dez/2026
 
 
 #=================================================
@@ -281,10 +346,9 @@ scn<-unique(hcrdat$nameOM)
 
 #in terms of status, spawner abundance, catch aav  
 
-#Let AI do the rest of the cross comparisons
 
 #compare assessment frequency
-#which assess_freq is better?
+#which assess_freq is better? A: it doesn't matter much
 
 rps<-unique(srdat$rp_type)
 
@@ -298,6 +362,7 @@ for(sc in seq_along(scn)){
   smsy_plotlist_freq_assess<-list()
   umsy_plotlist_freq_assess<-list()
   sgen_plotlist_freq_assess<-list()
+
 
 
   for(rp in seq_along(rps)){
@@ -368,7 +433,7 @@ for(sc in seq_along(scn)){
   
    
   aav_plotlist_freq_assess[[rp]]<-ggplot(aav_plot_freq_assess)+
-  geom_boxplot(aes(x = interaction(freq_assess, management_type),y=aav,colour=freq_assess,fill=management_type), alpha=.6, outliers=FALSE)+
+  geom_boxplot(aes(x = interaction(freq_assess, management_type),y=value,colour=freq_assess,fill=management_type), alpha=.6, outliers=FALSE)+
   facet_grid(~hcr)+
   theme_minimal(base_size=16)+
   scale_colour_viridis_d(end=.8)+
@@ -475,7 +540,7 @@ dev.off()
    
 #what is the best set of reference points? 
 fqs<-unique(srdat$freq_assess)
-
+scen<-unique(simPars$nameOM)
 for(sc in seq_along(scn)){
   #sc<-4
   spawn_plotlist_refpoint<-list()
@@ -536,9 +601,6 @@ for(sc in seq_along(scn)){
     title = paste("Spawner Abundance for scenario",scn[sc],"and assessment every",fqs[fa]))
 
 
-  
-
-
   #catch data
   
   summcatdat <- hcrdat_plot_refpoint|>
@@ -567,7 +629,7 @@ for(sc in seq_along(scn)){
 
    
   aav_plotlist_refpoint[[fa]]<-ggplot(aav_plot_refpoint)+
-     geom_boxplot(aes(x = interaction(rp_type, management_type),y=aav,colour=rp_type, fill= management_type),alpha=.6, outliers=FALSE)+
+     geom_boxplot(aes(x = interaction(rp_type, management_type),y=inv.aav,colour=rp_type, fill= management_type),alpha=.6, outliers=FALSE)+
      facet_grid(~hcr)+
      theme_minimal(base_size=16)+
      scale_colour_viridis_d(end=.8)+
@@ -665,7 +727,7 @@ for(sc in seq_along(scn)){
 
 all_plots <- c(spawn_plotlist_refpoint, catch_plotlist_refpoint, aav_plotlist_refpoint, 
    status_plotlist_refpoint,smsy_plotlist_refpoint, umsy_plotlist_refpoint,sgen_plotlist_refpoint)
-pdf(paste0("figs_brainstorm/ref_point_comparison/",scn[sc],"_",fqs[fa],"_refpoint_plots.pdf"), width = 16, height = 12)
+pdf(paste0("figs_brainstorm/ref_point_comparison/",scen[sc],"_",fqs[fa],"_refpoint_plots.pdf"), width = 16, height = 12)
 invisible(lapply(all_plots, print))
 dev.off()
   
@@ -678,3 +740,204 @@ dev.off()
 
 #################################################
 
+#plots by scenario group
+scn_type<-unique(aavdf$paramvary)
+fqs<-unique(srdat$freq_assess)
+
+for(n in seq_along(scn_type)){
+  #sc<-4
+  spawn_plotlist_rp_scngrp<-list()
+  catch_plotlist_rp_scngrp<-list()
+  aav_plotlist_rp_scngrp<-list()
+  status_plotlist_rp_scngrp<-list()
+  smsy_plotlist_rp_scngrp<-list()
+  umsy_plotlist_rp_scngrp<-list()
+  sgen_plotlist_rp_scngrp<-list()
+
+  #spawn_plotlist_hcr<-list()
+  #catch_plotlist_hcr<-list()
+  #aav_plotlist_hcr<-list()
+  #status_plotlist_hcr<-list()
+  #smsy_plotlist_hcr<-list()
+  #umsy_plotlist_hcr<-list()
+  #sgen_plotlist_hcr<-list()
+
+  for(fa in seq_along(fqs)){
+    #fa=2
+    srdat_plot_refpoint<-srdat[srdat$paramvary== scn_type[n]&
+                  srdat$freq_assess==fqs[fa],]
+
+    hcrdat_plot_refpoint<-hcrdat[hcrdat$paramvary== scn_type[n]&
+                  hcrdat$freq_assess==fqs[fa],]
+
+    aav_plot_refpoint<-aavdf[aavdf$paramvary== scn_type[n]&
+                  aavdf$freq_assess==fqs[fa],]
+
+ 
+  
+    
+  summspwdat <- srdat_plot_refpoint|>
+  group_by(year, rp_type, management_type, hcr,nameOM) |>
+  summarise(
+    q10 = quantile(spawners, 0.10),
+    q50 = quantile(spawners, 0.50),
+    q90 = quantile(spawners, 0.90),
+    sMSY= unique(sMSY),
+    .groups = "drop"
+  )
+  ylimlow<-min(summspwdat$q10)
+  ylimhigh<-max(summspwdat$q90)
+   
+  #summspwdat
+  spawn_plotlist_refpoint[[fa]]<-ggplot(summspwdat, aes(x=year, q50,
+    colour=rp_type, fill = rp_type,
+    group = rp_type)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1)+
+  geom_line(aes(x=year, sMSY),colour="black")+
+  facet_grid(management_type+hcr~nameOM)+
+  theme_minimal(base_size=16)+
+  coord_cartesian(ylim = c(ylimlow, ylimhigh))+
+  scale_colour_viridis_d(end=.8) +
+  scale_fill_viridis_d(end=.8) +
+  labs(x = "Year", y = "Spawners", 
+    title = paste("Spawner Abundance for scenario",scn[sc],"and assessment every",fqs[fa]))
+
+
+  
+
+
+  #catch data
+  
+  summcatdat <- hcrdat_plot_refpoint|>
+  group_by(year, rp_type, management_type, hcr) |>
+  summarise(
+    q10 = quantile(totalCatch, 0.10),
+    q50 = quantile(totalCatch, 0.50),
+    q90 = quantile(totalCatch, 0.90),
+    .groups = "drop"
+  )
+
+  ylimlow<-min(summcatdat$q10)
+  ylimhigh<-max(summcatdat$q90)
+  catch_plotlist_refpoint[[fa]]<-ggplot(summcatdat, aes(x=year, y=q50,
+    colour=rp_type, fill = rp_type,
+    group = rp_type)) +
+    geom_ribbon(aes(ymin = q10, ymax = q90), alpha = 0.2, colour = NA) +
+    geom_line(linewidth = 1)+
+    facet_grid(management_type~hcr)+
+    theme_minimal(base_size=16)+
+    coord_cartesian(ylim = c(ylimlow, ylimhigh))+
+    scale_colour_viridis_d(end=.8) +
+    scale_fill_viridis_d(end=.8) +
+    labs(x = "Year", y = "Spawners", 
+    title = paste("Total catch for scenario",scn[sc],"and assessment every",fqs[fa]))
+
+   
+  aav_plotlist_refpoint[[fa]]<-ggplot(aav_plot_refpoint)+
+     geom_boxplot(aes(x = interaction(rp_type, management_type),y=inv.aav,colour=rp_type, fill= management_type),alpha=.6, outliers=FALSE)+
+     facet_grid(~hcr)+
+     theme_minimal(base_size=16)+
+     scale_colour_viridis_d(end=.8)+
+     scale_fill_viridis_d(end=.8)+
+      labs(x = "Year", y = "AAV",
+       title = paste("1/AAV for scenario",scn[sc],"and assessment every",fqs[fa]))+
+       theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+  
+
+
+  status_plotlist_refpoint[[fa]]<-ggplot(hcrdat_plot_refpoint)+
+  geom_bar(aes(x=year-50, fill=wsp.status),position = "fill")+
+  scale_fill_manual(values = statusCols)+
+  facet_grid(management_type+rp_type~hcr)+
+  ylab('Proportion of simulations')+
+  xlab('Years of simulation')+
+  ggtitle( paste("status for",scn[sc],"and assessment every",fqs[fa]))+
+  theme_bw(12)+
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1),legend.position = "bottom")
+
+
+
+  
+  summsmsydat <- hcrdat_plot_refpoint|>
+  group_by(year, rp_type, management_type, hcr) |>
+  summarise(
+    sMSYq10 = quantile(upperObsBM/.8, 0.10),
+    sMSYq50 = quantile(upperObsBM/.8, 0.50),
+    sMSYq90 = quantile(upperObsBM/.8, 0.90),
+    .groups = "drop"
+  )
+    
+
+  smsy_plotlist_refpoint[[fa]]<-ggplot(hcrdat_plot_refpoint, aes(x=year, y=upperObsBM/.8,
+    colour=rp_type, fill = rp_type,
+    group = rp_type)) +
+  stat_summary(
+    fun.data = function(x) {      qs <- quantile(x, c(0.10, 0.5, 0.90))
+      data.frame(ymin = qs[1],ymax = qs[3])
+    },
+    geom = "ribbon",alpha = 0.2,colour = NA)+
+  stat_summary(
+    fun = median, geom = "line", linewidth = 1) +
+  geom_line(data=srdat_plot_refpoint, aes(year,sMSY), color="black", linewidth=1.2)+
+  facet_grid(management_type~hcr)+
+  theme_minimal(base_size=16)+
+  coord_cartesian(ylim = c(min(hcrdat_plot_refpoint$upperObsBM/.8), max(hcrdat_plot_refpoint$upperObsBM/.8)))+
+  scale_colour_viridis_d(end=.8) +
+  scale_fill_viridis_d(end=.8) +
+  labs(x = "Year", y =  expression(paste(S[MSY])), 
+    title = paste( "Smsy estimates for scenario","and assessment every",fqs[fa]))
+
+
+  umsy_plotlist_refpoint[[fa]]<-ggplot(hcrdat_plot_refpoint, aes(x=year, y=UmsyBM,
+    colour=rp_type, fill = rp_type,
+    group = rp_type)) +
+  stat_summary(
+    fun.data = function(x) { qs <- quantile(x, c(0.10, 0.5, 0.90))
+      data.frame(ymin = qs[1],ymax = qs[3])
+    },
+    geom = "ribbon",alpha = 0.2,colour = NA)+
+  stat_summary(
+    fun = median, geom = "line", linewidth = 1) +
+  geom_line(data=srdat_plot_refpoint, aes(year,uMSY), color="black", linewidth=1.2)+
+  facet_grid(management_type~hcr)+
+  theme_minimal(base_size=16)+
+  coord_cartesian(ylim = c(0, 1))+
+  scale_colour_viridis_d(end=.8) +
+  scale_fill_viridis_d(end=.8) +
+  labs(x = "Year", y = expression(paste(U[MSY])), 
+    title = paste("Umsy estimates for scenario",scn[sc],"and assessment every",fqs[fa]))
+
+
+  sgen_plotlist_refpoint[[fa]]<-ggplot(hcrdat_plot_refpoint, aes(x=year, y=lowerObsBM,
+    colour=rp_type, fill = rp_type,
+    group = rp_type)) +
+  stat_summary(
+    fun.data = function(x) {      qs <- quantile(x, c(0.10, 0.5, 0.90))
+      data.frame(ymin = qs[1],ymax = qs[3])
+    },
+    geom = "ribbon",alpha = 0.2,colour = NA)+
+  stat_summary(
+    fun = median, geom = "line", linewidth = 1) +
+  geom_line(data=srdat_plot_refpoint, aes(year,sGen), color="black", linewidth=1.2)+
+  facet_grid(management_type~hcr)+
+  theme_minimal(base_size=16)+
+  coord_cartesian(ylim = c(0, 50000))+
+  scale_colour_viridis_d(end=.8) +
+  scale_fill_viridis_d(end=.8) +
+  labs(x = "Year", y = expression(paste(S[gen])), 
+    title = paste("Sgen estimates for scenario",scn[sc],"and assessment every",fqs[fa]))
+
+  }
+
+all_plots <- c(spawn_plotlist_refpoint, catch_plotlist_refpoint, aav_plotlist_refpoint, 
+   status_plotlist_refpoint,smsy_plotlist_refpoint, umsy_plotlist_refpoint,sgen_plotlist_refpoint)
+pdf(paste0("figs_brainstorm/ref_point_comparison/",scen[sc],"_",fqs[fa],"_refpoint_plots.pdf"), width = 16, height = 12)
+invisible(lapply(all_plots, print))
+dev.off()
+  
+
+
+ 
+}

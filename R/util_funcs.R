@@ -1,5 +1,56 @@
 
-add_status_format=function(hcrdat){
+
+
+library(data.table)
+
+add_status_format <- function(hcrdat) {
+  hcrdat <- as.data.table(hcrdat)   # copies; use setDT(hcrdat) to avoid the copy
+
+  hcrdat[, `:=`(
+    aboveLowerassess = fcase(
+      aboveLowerBM == 1 & aboveLowerObsBM == 1, "correct above lower BM",
+      aboveLowerBM == 0 & aboveLowerObsBM == 1, "wrong optimistic",
+      aboveLowerBM == 1 & aboveLowerObsBM == 0, "wrong pessimistic",
+      default = "correct below lower BM"
+    ),
+
+    aboveUpperassess = fcase(
+      aboveUpperBM == 1 & aboveUpperObsBM == 1, "correct above upper BM",
+      aboveUpperBM == 0 & aboveUpperObsBM == 1, "wrong optimistic",
+      aboveUpperBM == 1 & aboveUpperObsBM == 0, "wrong pessimistic",
+      default = "correct below upper BM"
+    ),
+
+    wsp.status = fcase(
+      aboveLowerBM == 1 & aboveUpperBM == 1, "green",
+      aboveLowerBM == 1 & aboveUpperBM == 0, "amber",
+      default = "red"
+    ),
+
+    status = fcase(
+      aboveLowerBM & aboveUpperBM & aboveLowerObsBM & aboveUpperObsBM, "green",
+      aboveLowerBM & !aboveUpperBM & aboveLowerObsBM & !aboveUpperObsBM, "amber",
+      !aboveLowerBM & !aboveUpperBM & !aboveLowerObsBM & !aboveUpperObsBM, "red",
+
+      aboveLowerBM & aboveUpperBM & aboveLowerObsBM & !aboveUpperObsBM, "pessimistic green-> amber",
+      aboveLowerBM & !aboveUpperBM & aboveLowerObsBM & aboveUpperObsBM, "optimistic amber -> green",
+
+      aboveLowerBM & !aboveUpperBM & !aboveLowerObsBM & !aboveUpperObsBM, "pessimistic amber -> red",
+      !aboveLowerBM & !aboveUpperBM & aboveLowerObsBM & !aboveUpperObsBM, "optimistic red -> amber",
+
+      aboveLowerBM & aboveUpperBM & !aboveLowerObsBM & !aboveUpperObsBM, "pessimistic green -> red",
+      !aboveLowerBM & !aboveUpperBM & aboveLowerObsBM & aboveUpperObsBM, "optimistic red -> green",
+      default = NA_character_
+    )
+  )]
+
+  hcrdat[]
+}
+
+
+
+
+add_status_format_dplyr=function(hcrdat){
 
   
   hcrdat <- hcrdat %>%
